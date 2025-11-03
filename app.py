@@ -3,7 +3,8 @@ from flask import Flask, jsonify, request, render_template
 app = Flask(__name__)
 
 # TODO: Replace None with a data structure
-tasks = None
+tasks = {}
+taskCounter = 0
 
 @app.route('/')
 def index():
@@ -22,7 +23,10 @@ def add_task():
         # TODO: Create Task from task_data
         # Name of Task lives at task_data['task']
         # TODO: Add Task to Tasks Data Structure
-        
+        newTask = {'name': task_data['task'], 'status': False}
+        global taskCounter
+        tasks[str(taskCounter)] = newTask
+        taskCounter += 1
         return jsonify({'message': 'Task added successfully'}), 201
     else:
         return jsonify({'message': 'Task content is required'}), 400
@@ -31,14 +35,25 @@ def add_task():
 @app.route('/tasks/<int:task_id>', methods=['DELETE'])
 def delete_task(task_id):
     # TODO: Delete task using ID
-    return jsonify({'message': 'Task deleted successfully'})
+    try:
+        del tasks[task_id]
+        return jsonify({'message': 'Task deleted successfully'})
+    except:
+        return jsonify({'message': 'No task found by the requested id'})
 
 # API Endpoint to toggle task completion
 @app.route('/tasks/<int:task_id>', methods=['PUT'])
 def toggle_task(task_id):
     # TODO: Find Task to Toggle
+    try:
+        task = tasks[task_id]
+        #return jsonify({'message': 'Task deleted successfully'})
+    except:
+        return jsonify({'message': 'No task found by the requested id'})
+
     if task:
         # TODO: Toggle Whether Task is Completed
+        task['status'] = not task['status']
         return jsonify({'message': 'Task status updated successfully'})
     else:
         return jsonify({'message': 'Task not found'}), 404
